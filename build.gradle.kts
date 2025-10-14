@@ -1,6 +1,15 @@
 plugins {
     id("fabric-loom") version "1.10.3"
     id("maven-publish")
+    id("de.undercouch.download") version "5.4.0"
+}
+
+import de.undercouch.gradle.tasks.download.Download
+
+val downloadBaritone by tasks.registering(Download::class) {
+    src("https://github.com/cabaletta/baritone/releases/download/v1.15.0/baritone-api-fabric-1.15.0.jar")
+    dest(layout.buildDirectory.file("libs/baritone-api-fabric-1.15.0.jar").get().asFile)
+    overwrite(false)
 }
 
 version = project.property("mod_version") as String
@@ -33,11 +42,12 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${project.property("fabric_api_version")}")
     
     // Baritone API dependency
-    modImplementation(files("/Users/holdenthomas/Documents/baritone/dist/baritone-api-fabric-1.15.0.jar"))
+    modImplementation(files(layout.buildDirectory.file("libs/baritone-api-fabric-1.15.0.jar")))
     
     // Gson for JSON serialization
     implementation("com.google.code.gson:gson:2.10.1")
 }
+
 
 tasks.processResources {
     val properties = mapOf(
@@ -63,6 +73,7 @@ tasks.withType<JavaCompile>().configureEach {
     if (targetJavaVersionInt >= JavaVersion.VERSION_1_9) {
         options.release.set(targetJavaVersion)
     }
+    dependsOn(downloadBaritone)
 }
 
 java {
